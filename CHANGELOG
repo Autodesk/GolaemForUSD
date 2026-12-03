@@ -1,3 +1,13 @@
+GOLAEM FOR USD 9.4 - CHANGELOG
+------------------------------
+
+** Bug fixes
+
+- Fixed a deadlock in USD View when opening a Golaem layer
+
+
+
+
 GOLAEM FOR USD 9.3.3 - CHANGELOG - November 18th 2026
 -----------------------------------------------------
 

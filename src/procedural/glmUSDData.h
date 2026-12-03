@@ -1,8 +1,16 @@
-/***************************************************************************
- *                                                                          *
- *  Copyright (C) Golaem S.A.  All Rights Reserved.                         *
- *                                                                          *
- ***************************************************************************/
+// Copyright 2026 Autodesk, Inc.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 
 #pragma once
 
@@ -15,6 +23,9 @@ USD_INCLUDES_START
 #include <pxr/usd/sdf/fileFormat.h>
 #include <pxr/usd/usd/notice.h>
 USD_INCLUDES_END
+
+#include <memory>
+#include <mutex>
 
 namespace glm
 {
@@ -124,13 +135,18 @@ namespace glm
         class GolaemUSD_Data : public SdfAbstractData
         {
         private:
-            // Pointer to the actual implementation
-            std::unique_ptr<GolaemUSD_DataImpl> _impl;
+            GolaemUSD_DataParams _params;
+            mutable std::once_flag _initializationFlag;
+            mutable std::unique_ptr<GolaemUSD_DataImpl> _impl;
+
+            GolaemUSD_DataImpl& _GetImpl() const;
 
         public:
             /// Factory New. We always create this data with an explicit params object.
             static GolaemUSD_DataRefPtr New(const GolaemUSD_DataParams& params);
             virtual ~GolaemUSD_Data();
+
+            void Initialize() const;
 
             /// SdfAbstractData overrides
             bool StreamsData() const override;

@@ -1,8 +1,16 @@
-/***************************************************************************
-*                                                                          *
-*  Copyright (C) Golaem S.A.  All Rights Reserved.                         *
-*                                                                          *
-***************************************************************************/
+// Copyright 2026 Autodesk, Inc.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 
 #pragma once
 
@@ -37,19 +45,14 @@ namespace glm
         class GolaemUSDFileFormat : public SdfFileFormat, public PcpDynamicFileFormatInterface
         {
         public:
-            /// Override this function from SdfFileFormat to provide our own procedural
-            /// SdfAbstractData class.
-            SdfAbstractDataRefPtr InitData(
-                const FileFormatArguments& args) const override;
+            /// Provide procedural data without loading its contents during layer creation.
+            SdfAbstractDataRefPtr InitData(const FileFormatArguments& args) const override;
 
             /// Must implement SdfFileFormat's CanRead function. Returns true for all
             /// files as the contents of the file aren't used.
             bool CanRead(const std::string& filePath) const override;
 
-            /// Must implement SdfFileFormat's Read function, though this implemenation
-            /// doesn't do anything. There is nothing from the file that needs to be
-            /// read as data will have already been initialized from file format
-            /// arguments.
+            /// Initialize the procedural data from the layer's file format arguments.
             bool Read(SdfLayer* layer,
                       const std::string& resolvedPath,
                       bool metadataOnly) const override;
