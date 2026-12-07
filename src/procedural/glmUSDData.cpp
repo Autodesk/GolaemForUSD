@@ -210,7 +210,6 @@ namespace glm
         //-----------------------------------------------------------------------------
         SdfSpecType GolaemUSD_Data::GetSpecType(const SdfPath& path) const
         {
-            GLM_UNREFERENCED(path);
             return _GetImpl().GetSpecType(path);
         }
 
