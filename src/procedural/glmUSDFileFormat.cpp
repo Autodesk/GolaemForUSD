@@ -1,8 +1,16 @@
-/***************************************************************************
- *                                                                          *
- *  Copyright (C) Golaem S.A.  All Rights Reserved.                         *
- *                                                                          *
- ***************************************************************************/
+// Copyright 2026 Autodesk, Inc.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 
 #include "glmUSDFileFormat.h"
 #include "glmUSDData.h"
@@ -10,6 +18,7 @@
 USD_INCLUDES_START
 #include <pxr/pxr.h>
 #include <pxr/usd/pcp/dynamicFileFormatContext.h>
+#include <pxr/usd/sdf/layer.h>
 #if PXR_VERSION > 2505
 #include <pxr/usd/sdf/usdaFileFormat.h>
 #define USDA_TOKENS SdfUsdaFileFormatTokens
@@ -60,8 +69,6 @@ namespace glm
         //-----------------------------------------------------------------------------
         SdfAbstractDataRefPtr GolaemUSDFileFormat::InitData(const FileFormatArguments& args) const
         {
-            // Create our special procedural abstract data with its parameters extracted
-            // from the file format arguments.
             return GolaemUSD_Data::New(GolaemUSD_DataParams::FromArgs(args));
         }
 
@@ -82,13 +89,17 @@ namespace glm
                 return false;
             }
 
+            // USD holds its layer-registry lock during InitData; initialize here so
+            // loading USD motions can safely open other layers.
+            GolaemUSD_DataRefPtr proceduralData = GolaemUSD_Data::New(GolaemUSD_DataParams::FromArgs(layer->GetFileFormatArguments()));
+            proceduralData->Initialize();
+            SdfAbstractDataRefPtr data = proceduralData;
+            _SetLayerData(layer, data);
+
             // Enforce that the layer is read only.
             layer->SetPermissionToSave(false);
             layer->SetPermissionToEdit(false);
 
-            // We don't do anything else when we read the file as the contents aren't
-            // used at all in this example. There layer's data has already been
-            // initialized from file format arguments.
             return true;
         }
 

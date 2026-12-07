@@ -1,8 +1,16 @@
-/***************************************************************************
-*                                                                          *
-*  Copyright (C) Golaem S.A.  All Rights Reserved.                         *
-*                                                                          *
-***************************************************************************/
+// Copyright 2026 Autodesk, Inc.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 
 #include "glmUSDData.h"
 #include "glmUSDDataImpl.h"
@@ -137,16 +145,31 @@ namespace glm
 
         //-----------------------------------------------------------------------------
         GolaemUSD_Data::GolaemUSD_Data(const GolaemUSD_DataParams& params)
-            : _impl(new GolaemUSD_DataImpl(params))
+            : _params(params)
         {
-            TfWeakPtr<GolaemUSD_Data> me(this);
-            TfNotice::Register(me, &GolaemUSD_Data::_HandleNotice);
-            TfNotice::Register(me, &GolaemUSD_Data::_HandleStageNotice);
         }
 
         //-----------------------------------------------------------------------------
         GolaemUSD_Data::~GolaemUSD_Data()
         {
+        }
+
+        //-----------------------------------------------------------------------------
+        GolaemUSD_DataImpl& GolaemUSD_Data::_GetImpl() const
+        {
+            std::call_once(_initializationFlag, [this]() {
+                _impl = std::make_unique<GolaemUSD_DataImpl>(_params);
+                TfWeakPtr<GolaemUSD_Data> me = TfCreateNonConstWeakPtr(this);
+                TfNotice::Register(me, &GolaemUSD_Data::_HandleNotice);
+                TfNotice::Register(me, &GolaemUSD_Data::_HandleStageNotice);
+            });
+            return *_impl;
+        }
+
+        //-----------------------------------------------------------------------------
+        void GolaemUSD_Data::Initialize() const
+        {
+            _GetImpl();
         }
 
         //-----------------------------------------------------------------------------
@@ -160,7 +183,7 @@ namespace glm
         //-----------------------------------------------------------------------------
         bool GolaemUSD_Data::IsEmpty() const
         {
-            return !_impl || _impl->IsEmpty();
+            return _GetImpl().IsEmpty();
         }
 
         //-----------------------------------------------------------------------------
@@ -187,8 +210,7 @@ namespace glm
         //-----------------------------------------------------------------------------
         SdfSpecType GolaemUSD_Data::GetSpecType(const SdfPath& path) const
         {
-            GLM_UNREFERENCED(path);
-            return _impl->GetSpecType(path);
+            return _GetImpl().GetSpecType(path);
         }
 
         //-----------------------------------------------------------------------------
@@ -202,7 +224,7 @@ namespace glm
         //-----------------------------------------------------------------------------
         void GolaemUSD_Data::_VisitSpecs(SdfAbstractDataSpecVisitor* visitor) const
         {
-            _impl->VisitSpecs(*this, visitor);
+            _GetImpl().VisitSpecs(*this, visitor);
         }
 
         //-----------------------------------------------------------------------------
@@ -211,26 +233,26 @@ namespace glm
             if (value)
             {
                 VtValue val;
-                if (_impl->Has(path, field, &val))
+                if (_GetImpl().Has(path, field, &val))
                 {
                     return value->StoreValue(val);
                 }
                 return false;
             }
-            return _impl->Has(path, field, nullptr);
+            return _GetImpl().Has(path, field, nullptr);
         }
 
         //-----------------------------------------------------------------------------
         bool GolaemUSD_Data::Has(const SdfPath& path, const TfToken& field, VtValue* value) const
         {
-            return _impl->Has(path, field, value);
+            return _GetImpl().Has(path, field, value);
         }
 
         //-----------------------------------------------------------------------------
         VtValue GolaemUSD_Data::Get(const SdfPath& path, const TfToken& field) const
         {
             VtValue value;
-            _impl->Has(path, field, &value);
+            _GetImpl().Has(path, field, &value);
             return value;
         }
 
@@ -263,44 +285,44 @@ namespace glm
         //-----------------------------------------------------------------------------
         std::vector<TfToken> GolaemUSD_Data::List(const SdfPath& path) const
         {
-            return _impl->List(path);
+            return _GetImpl().List(path);
         }
 
         //-----------------------------------------------------------------------------
         std::set<double> GolaemUSD_Data::ListAllTimeSamples() const
         {
-            return _impl->ListAllTimeSamples();
+            return _GetImpl().ListAllTimeSamples();
         }
 
         //-----------------------------------------------------------------------------
         std::set<double> GolaemUSD_Data::ListTimeSamplesForPath(const SdfPath& path) const
         {
-            return _impl->ListTimeSamplesForPath(path);
+            return _GetImpl().ListTimeSamplesForPath(path);
         }
 
         //-----------------------------------------------------------------------------
         bool GolaemUSD_Data::GetBracketingTimeSamples(double time, double* tLower, double* tUpper) const
         {
-            return _impl->GetBracketingTimeSamples(time, tLower, tUpper);
+            return _GetImpl().GetBracketingTimeSamples(time, tLower, tUpper);
         }
 
         //-----------------------------------------------------------------------------
         size_t GolaemUSD_Data::GetNumTimeSamplesForPath(const SdfPath& path) const
         {
-            return _impl->GetNumTimeSamplesForPath(path);
+            return _GetImpl().GetNumTimeSamplesForPath(path);
         }
 
         //-----------------------------------------------------------------------------
         bool GolaemUSD_Data::GetBracketingTimeSamplesForPath(
             const SdfPath& path, double time, double* tLower, double* tUpper) const
         {
-            return _impl->GetBracketingTimeSamplesForPath(path, time, tLower, tUpper);
+            return _GetImpl().GetBracketingTimeSamplesForPath(path, time, tLower, tUpper);
         }
 
         //-----------------------------------------------------------------------------
         bool GolaemUSD_Data::QueryTimeSample(const SdfPath& path, double time, VtValue* value) const
         {
-            return _impl->QueryTimeSample(path, time, value);
+            return _GetImpl().QueryTimeSample(path, time, value);
         }
 
         //-----------------------------------------------------------------------------
@@ -310,7 +332,7 @@ namespace glm
             if (value)
             {
                 VtValue val;
-                if (_impl->QueryTimeSample(path, time, &val))
+                if (_GetImpl().QueryTimeSample(path, time, &val))
                 {
                     return value->StoreValue(val);
                 }
@@ -318,7 +340,7 @@ namespace glm
             }
             else
             {
-                return _impl->QueryTimeSample(path, time, nullptr);
+                return _GetImpl().QueryTimeSample(path, time, nullptr);
             }
         }
 
