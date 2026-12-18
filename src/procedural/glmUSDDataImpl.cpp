@@ -2436,7 +2436,7 @@ namespace glm
 
                     // add pp attributes
                     size_t ppAttrIdx = 0;
-                    for (uint8_t iFloatPPAttr = 0; iFloatPPAttr < simuData->_ppFloatAttributeCount; ++iFloatPPAttr, ++ppAttrIdx)
+                    for (uint32_t iFloatPPAttr = 0; iFloatPPAttr < simuData->_ppFloatAttributeCount; ++iFloatPPAttr, ++ppAttrIdx)
                     {
                         GlmString attrName = TfMakeValidIdentifier(simuData->_ppFloatAttributeNames[iFloatPPAttr]);
                         if (!attributeNamespace.empty())
@@ -2446,7 +2446,7 @@ namespace glm
                         TfToken attrNameToken(attrName.c_str());
                         entityData->ppAttrIndexes[attrNameToken] = ppAttrIdx;
                     }
-                    for (uint8_t iVectPPAttr = 0; iVectPPAttr < simuData->_ppVectorAttributeCount; ++iVectPPAttr, ++ppAttrIdx)
+                    for (uint32_t iVectPPAttr = 0; iVectPPAttr < simuData->_ppVectorAttributeCount; ++iVectPPAttr, ++ppAttrIdx)
                     {
                         GlmString attrName = TfMakeValidIdentifier(simuData->_ppVectorAttributeNames[iVectPPAttr]);
                         if (!attributeNamespace.empty())
@@ -3710,11 +3710,11 @@ namespace glm
             entityFrameData->vectorPPAttrValues.resize(simuData->_ppVectorAttributeCount, GfVec3f(0));
 
             // update pp attributes
-            for (uint8_t iFloatPPAttr = 0; iFloatPPAttr < simuData->_ppFloatAttributeCount; ++iFloatPPAttr)
+            for (uint32_t iFloatPPAttr = 0; iFloatPPAttr < simuData->_ppFloatAttributeCount; ++iFloatPPAttr)
             {
                 entityFrameData->floatPPAttrValues[iFloatPPAttr] = frameData->_ppFloatAttributeData[iFloatPPAttr][entityData->inputGeoData._entityToBakeIndex];
             }
-            for (uint8_t iVectPPAttr = 0; iVectPPAttr < simuData->_ppVectorAttributeCount; ++iVectPPAttr)
+            for (uint32_t iVectPPAttr = 0; iVectPPAttr < simuData->_ppVectorAttributeCount; ++iVectPPAttr)
             {
                 entityFrameData->vectorPPAttrValues[iVectPPAttr].Set(frameData->_ppVectorAttributeData[iVectPPAttr][entityData->inputGeoData._entityToBakeIndex]);
             }
